@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ペルソナ：選挙直前に公約を調べる夫婦</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --page: #f9f9f7;
+  --surface-1: #fcfcfb;
+  --text-primary: #0b0b0b;
+  --text-secondary: #52514e;
+  --text-muted: #898781;
+  --grid: #e1e0d9;
+  --border: rgba(11,11,11,0.10);
+  --chip: #f0efec;
+  --accent: #2a78d6;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface-1: #1a1a19; --text-primary: #f0efec; --text-secondary: #c3c2b7;
+    --text-muted: #898781; --grid: #2c2c2a; --border: rgba(255,255,255,0.10); --chip: #232321;
+    --accent: #3987e5;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface-1: #1a1a19; --text-primary: #f0efec; --text-secondary: #c3c2b7;
+  --text-muted: #898781; --grid: #2c2c2a; --border: rgba(255,255,255,0.10); --chip: #232321;
+  --accent: #3987e5;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+.viz-root {
+  font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  background: var(--page);
+  color: var(--text-primary);
+  min-height: 100vh;
+  padding: 32px 24px 48px;
+}
+.wrap { max-width: 1200px; margin: 0 auto; }
+h1 { font-size: 22px; font-weight: 600; margin: 0 0 6px; }
+.lead { color: var(--text-secondary); font-size: 14px; margin: 0 0 24px; line-height: 1.6; }
+.lead a { color: var(--accent); }
+.card {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+}
+h2 { font-size: 16px; font-weight: 600; margin: 0 0 14px; }
+h3 {
+  font-size: 12px; font-weight: 600; color: var(--text-secondary);
+  margin: 20px 0 8px; letter-spacing: .02em;
+}
+
+/* 世帯 */
+.household { margin-bottom: 20px; }
+.hh-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px 24px;
+}
+.kv { font-size: 13px; line-height: 1.6; }
+.kv dt { color: var(--text-muted); font-size: 12px; }
+.kv dd { margin: 0; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.tag {
+  background: var(--chip); color: var(--text-secondary);
+  border-radius: 999px; padding: 3px 10px; font-size: 12px;
+}
+
+/* 一日の流れ */
+.day {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  font-size: 12px; margin-top: 4px;
+}
+.day .step { background: var(--chip); border-radius: 6px; padding: 4px 8px; color: var(--text-secondary); }
+.day .step b { color: var(--text-primary); font-weight: 600; font-variant-numeric: tabular-nums; margin-right: 4px; }
+.day .step.free { outline: 1.5px solid var(--accent); outline-offset: -1.5px; }
+.day .arrow { color: var(--text-muted); }
+
+/* ペルソナ */
+.personas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+  gap: 20px;
+}
+@media (max-width: 520px) { .personas { grid-template-columns: 1fr; } }
+.head { display: flex; gap: 14px; align-items: center; }
+.avatar {
+  width: 56px; height: 56px; border-radius: 50%;
+  background: var(--chip); color: var(--text-secondary);
+  display: grid; place-items: center;
+  font-size: 22px; font-weight: 600; flex: none;
+}
+.name { font-size: 18px; font-weight: 600; }
+.name small { font-size: 12px; font-weight: 400; color: var(--text-muted); margin-left: 6px; }
+.sub { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+.quote {
+  margin: 16px 0 0; padding: 10px 14px;
+  border-left: 3px solid var(--accent);
+  background: var(--chip); border-radius: 0 8px 8px 0;
+  font-size: 14px; line-height: 1.6;
+}
+.quote small { display: block; color: var(--text-muted); font-size: 11px; margin-top: 2px; }
+table.attrs { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 16px; }
+table.attrs th, table.attrs td { padding: 7px 0; border-top: 1px solid var(--grid); vertical-align: top; line-height: 1.55; text-align: left; }
+table.attrs th { width: 92px; color: var(--text-muted); font-weight: 500; font-size: 12px; padding-right: 10px; }
+ul.list { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.75; }
+
+/* 制約 */
+.constraints { margin-top: 20px; }
+.c-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px;
+}
+.c-item { background: var(--chip); border-radius: 8px; padding: 10px 12px; font-size: 13px; line-height: 1.55; }
+.c-item b { display: block; font-weight: 600; font-size: 12px; color: var(--text-secondary); margin-bottom: 2px; }
+
+.note { font-size: 12px; color: var(--text-muted); margin-top: 16px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+<div class="wrap">
+  <h1>ペルソナ：選挙直前に公約を調べる夫婦</h1>
+  <p class="lead">
+    対象サービス：<a href="https://www.koyaku-watch.com/">公約ウォッチ</a>（政治家の口コミサイト）<br>
+    想定シーン：投票日の前日夜〜当日朝。家事・育児の合間の短い時間で、夫婦それぞれが自分の選挙区の候補者・政党の公約を調べ、投票先を決める。<br>
+    投票までの流れは <a href="persona_journey.html">ユーザージャーニー</a> を参照。
+  </p>
+
+  <!-- 世帯 -->
+  <section class="card household">
+    <h2>世帯プロフィール：佐藤家</h2>
+    <dl class="hh-grid">
+      <div class="kv"><dt>世帯</dt><dd>夫婦＋子ども2人（6歳・3歳）、共働き</dd></div>
+      <div class="kv"><dt>住まい</dt><dd>千葉県浦安市の賃貸マンション</dd></div>
+      <div class="kv"><dt>世帯年収</dt><dd>約850万円</dd></div>
+      <div class="kv"><dt>休日</dt><dd>買い出し・作り置き・子どもの習い事の送迎でほぼ埋まる</dd></div>
+      <div class="kv"><dt>夫婦の会話</dt><dd>政治の話は選挙前くらい。「どこに入れる？」「まだ決めてない」で終わりがち</dd></div>
+      <div class="kv"><dt>共通の関心</dt><dd><div class="tags">
+        <span class="tag">子育て支援</span><span class="tag">教育費</span><span class="tag">物価</span>
+        <span class="tag">税・社会保険料</span><span class="tag">共働きの働き方</span>
+      </div></dd></div>
+    </dl>
+    <h3>平日の流れ</h3>
+    <div class="day">
+      <span class="step"><b>6:00</b>起床</span><span class="arrow">→</span>
+      <span class="step">保育園送り</span><span class="arrow">→</span>
+      <span class="step">仕事</span><span class="arrow">→</span>
+      <span class="step"><b>18:30</b>お迎え</span><span class="arrow">→</span>
+      <span class="step">夕食・風呂・寝かしつけ</span><span class="arrow">→</span>
+      <span class="step free"><b>21:30</b>ようやく自由時間</span>
+    </div>
+  </section>
+
+  <!-- ペルソナ -->
+  <div class="personas">
+    <section class="card">
+      <div class="head">
+        <div class="avatar" aria-hidden="true">美</div>
+        <div>
+          <div class="name">佐藤 美咲<small>さとう みさき</small></div>
+          <div class="sub">妻・36歳・医療事務（時短勤務、週4日）</div>
+        </div>
+      </div>
+      <blockquote class="quote">「難しいことはいいから、うちの子に関係あることだけ知りたい」<small>想定される発言（仮説）</small></blockquote>
+
+      <table class="attrs">
+        <tr><th>デバイス</th><td>iPhone。家にPCはあるがほとんど開かない</td></tr>
+        <tr><th>情報源</th><td>Instagram、LINEニュース、ママ友のグループLINE、保育園の掲示</td></tr>
+        <tr><th>政治への関心</th><td>中くらい。子どもに関わることは気になるが、政党ごとの違いはよく分からない</td></tr>
+        <tr><th>政治の知識</th><td>選挙区・比例代表の仕組みはうろ覚え。自分の選挙区名は言えない</td></tr>
+        <tr><th>投票歴</th><td>国政選挙はほぼ毎回行く。地方選挙はたまに忘れる</td></tr>
+        <tr><th>使える時間</th><td>寝かしつけ後の21:30〜22:00（寝落ちしなければ）</td></tr>
+      </table>
+
+      <h3>目標</h3>
+      <ul class="list">
+        <li>子育て支援・教育費・物価について、誰が何を約束しているかをつかみたい</li>
+        <li>前回の約束を守った人かどうかを知りたい</li>
+        <li>夫と話して、納得して投票所に行きたい</li>
+      </ul>
+
+      <h3>困りごと・不安</h3>
+      <ul class="list">
+        <li>選挙公報は文字が多くて読み切れない。届いた公報がどこかへ行ってしまった</li>
+        <li>自分の住所がどの選挙区に当たるのか分からない</li>
+        <li>SNSの情報は偏っていそうで、信用しきれない</li>
+        <li>専門用語が多いと、読むのをやめてしまう</li>
+        <li>子どもをあやしながら片手でスマホを見ることが多い</li>
+      </ul>
+
+      <h3>価値観</h3>
+      <ul class="list">
+        <li>「子どもの将来に関係するかどうか」で判断したい</li>
+        <li>誰かに決めてもらうのではなく、自分で選んだと思いたい</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <div class="head">
+        <div class="avatar" aria-hidden="true">健</div>
+        <div>
+          <div class="name">佐藤 健太<small>さとう けんた</small></div>
+          <div class="sub">夫・38歳・中堅メーカーの営業職（フルタイム、月に数回の出張あり）</div>
+        </div>
+      </div>
+      <blockquote class="quote">「言ったことじゃなくて、やったことが見たい」<small>想定される発言（仮説）</small></blockquote>
+
+      <table class="attrs">
+        <tr><th>デバイス</th><td>Android。会社ではPC</td></tr>
+        <tr><th>情報源</th><td>ニュースアプリ、YouTubeの政治解説、X（旧Twitter）</td></tr>
+        <tr><th>政治への関心</th><td>やや高い。ただし「公約なんて守られない」と少し冷めている</td></tr>
+        <tr><th>政治の知識</th><td>主な政党の立ち位置はなんとなく分かる</td></tr>
+        <tr><th>投票歴</th><td>国政選挙には行く。期日前投票はしたことがない</td></tr>
+        <tr><th>使える時間</th><td>通勤電車（片道35分）、夜の皿洗いの後</td></tr>
+        <tr><th>担当家事</th><td>朝食づくり・保育園送り、夜の皿洗い・洗濯</td></tr>
+      </table>
+
+      <h3>目標</h3>
+      <ul class="list">
+        <li>公約が実際に守られたかを、根拠と一緒に確かめたい</li>
+        <li>税・社会保険料・賃上げ・物価など、家計に関わる政策を政党ごとに比べたい</li>
+        <li>妻に「ここに入れようと思う。理由はこれ」と短く説明できるようにしたい</li>
+      </ul>
+
+      <h3>困りごと・不安</h3>
+      <ul class="list">
+        <li>政党や候補者自身の発信は、都合のいいことしか書いていないと感じる</li>
+        <li>情報が多すぎると、どこから見ればいいか迷う</li>
+        <li>根拠を確かめたいが、議事録や資料を読み込む時間はない</li>
+        <li>口コミや評判の数字が、どれくらいの人の声なのか気になる</li>
+      </ul>
+
+      <h3>価値観</h3>
+      <ul class="list">
+        <li>「言ったこと」より「やったこと」を重視する</li>
+        <li>判断の理由を自分の言葉で説明できることが大事</li>
+      </ul>
+    </section>
+  </div>
+
+  <!-- 制約 -->
+  <section class="card constraints">
+    <h2>前提となる制約</h2>
+    <div class="c-grid">
+      <div class="c-item"><b>時間</b>1回に使えるのは5〜15分ほど。子どもに呼ばれて中断することが多い</div>
+      <div class="c-item"><b>デバイス</b>主にスマホ、縦画面、片手操作</div>
+      <div class="c-item"><b>知識</b>選挙制度や政治用語には詳しくない（特に妻）</div>
+      <div class="c-item"><b>信頼</b>特定の立場に偏った情報を警戒している</div>
+      <div class="c-item"><b>意思決定</b>最終的には夫婦の会話で決まる</div>
+      <div class="c-item"><b>タイミング</b>調べるのは投票日前の24時間に集中する</div>
+    </div>
+  </section>
+
+  <p class="note">
+    ※ ペルソナの属性・目標・困りごと・発言はすべて仮の設定で、実際の調査データに基づくものではありません。
+  </p>
+</div>
+</div>
+</body>
+</html>

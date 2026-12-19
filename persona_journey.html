@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ユーザージャーニー：選挙直前に公約を調べる夫婦</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --page: #f9f9f7;
+  --surface-1: #fcfcfb;
+  --text-primary: #0b0b0b;
+  --text-secondary: #52514e;
+  --text-muted: #898781;
+  --grid: #e1e0d9;
+  --axis: #c3c2b7;
+  --border: rgba(11,11,11,0.10);
+  --series-1: #2a78d6;
+  --wash: rgba(42,120,214,0.10);
+  --band-day: #f0efec;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --page: #0d0d0d;
+    --surface-1: #1a1a19;
+    --text-primary: #f0efec;
+    --text-secondary: #c3c2b7;
+    --text-muted: #898781;
+    --grid: #2c2c2a;
+    --axis: #383835;
+    --border: rgba(255,255,255,0.10);
+    --series-1: #3987e5;
+    --wash: rgba(57,135,229,0.12);
+    --band-day: #232321;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface-1: #1a1a19; --text-primary: #f0efec; --text-secondary: #c3c2b7;
+  --text-muted: #898781; --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,0.10);
+  --series-1: #3987e5; --wash: rgba(57,135,229,0.12); --band-day: #232321;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+.viz-root {
+  font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  background: var(--page);
+  color: var(--text-primary);
+  min-height: 100vh;
+  padding: 32px 24px 48px;
+}
+.wrap { max-width: 1200px; margin: 0 auto; }
+h1 { font-size: 22px; font-weight: 600; margin: 0 0 6px; }
+.lead { color: var(--text-secondary); font-size: 14px; margin: 0 0 24px; line-height: 1.6; }
+.card {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  overflow-x: auto;
+}
+.journey {
+  display: grid;
+  grid-template-columns: 132px repeat(6, minmax(150px, 1fr));
+  min-width: 1040px;
+}
+.cell {
+  padding: 12px 10px;
+  border-top: 1px solid var(--grid);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.rowhead {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text-secondary);
+  padding-left: 0;
+}
+.rowhead small { display: block; font-weight: 400; color: var(--text-muted); font-size: 11px; margin-top: 2px; }
+.phase {
+  border-top: none;
+  font-weight: 600;
+  font-size: 14px;
+  padding-bottom: 14px;
+}
+.phase .num { display: block; color: var(--text-muted); font-size: 11px; font-weight: 500; margin-bottom: 2px; }
+.day {
+  border-top: none;
+  padding: 0 4px 10px;
+}
+.day span {
+  display: block;
+  background: var(--band-day);
+  color: var(--text-secondary);
+  font-size: 12px;
+  text-align: center;
+  border-radius: 6px;
+  padding: 4px 0;
+}
+.time { color: var(--text-muted); font-variant-numeric: tabular-nums; font-size: 12px; display: block; }
+.none { color: var(--text-muted); }
+.chartcell { grid-column: 2 / span 6; padding: 8px 0 0; }
+.chart { width: 100%; height: 190px; display: block; overflow: visible; }
+.emo { text-align: center; font-weight: 600; }
+.emo small { display: block; font-weight: 400; color: var(--text-muted); font-size: 11px; }
+.constraints { margin-top: 24px; }
+.constraints h2, .tableview summary { font-size: 15px; font-weight: 600; margin: 0 0 10px; }
+.constraints ul { margin: 0; padding-left: 20px; font-size: 13px; line-height: 1.8; color: var(--text-secondary); }
+.constraints b { color: var(--text-primary); font-weight: 600; }
+.note { font-size: 12px; color: var(--text-muted); margin-top: 16px; line-height: 1.6; }
+.tableview { margin-top: 16px; }
+.tableview summary { cursor: pointer; margin: 0; }
+.tableview table { border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+.tableview th, .tableview td { border-bottom: 1px solid var(--grid); padding: 6px 14px 6px 0; text-align: left; }
+.tableview th { color: var(--text-secondary); font-weight: 600; }
+.tip {
+  position: fixed;
+  pointer-events: none;
+  background: var(--surface-1);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+  padding: 8px 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  opacity: 0;
+  transition: opacity .08s;
+  max-width: 220px;
+  z-index: 10;
+}
+.tip b { font-weight: 600; }
+.tip .muted { color: var(--text-secondary); }
+</style>
+</head>
+<body>
+<div class="viz-root">
+<div class="wrap">
+  <h1>ユーザージャーニー：選挙直前に公約を調べる夫婦</h1>
+  <p class="lead">
+    共働きで子ども2人の佐藤家（妻・美咲 36歳／夫・健太 38歳）が、投票日の前日夕方に選挙に気づいてから、翌朝投票するまでの流れです。<br>
+    出典：persona_busy_couple.md の「行動シナリオ」と「感情の流れ」
+  </p>
+
+  <div class="card">
+    <div class="journey" id="journey">
+      <!-- 日付帯 -->
+      <div class="cell day"></div>
+      <div class="cell day" style="grid-column: span 5"><span>投票日前日</span></div>
+      <div class="cell day"><span>投票日当日</span></div>
+
+      <!-- フェーズ -->
+      <div class="cell phase rowhead">フェーズ</div>
+      <div class="cell phase"><span class="num">1</span>気づく</div>
+      <div class="cell phase"><span class="num">2</span>自分の選挙区を知る</div>
+      <div class="cell phase"><span class="num">3</span>公約を知る</div>
+      <div class="cell phase"><span class="num">4</span>実績を確かめる</div>
+      <div class="cell phase"><span class="num">5</span>夫婦で話す</div>
+      <div class="cell phase"><span class="num">6</span>投票する</div>
+
+      <!-- 美咲 -->
+      <div class="cell rowhead">美咲（妻）<small>iPhone・寝かしつけ後の30分</small></div>
+      <div class="cell"><span class="time">前日 18:00</span>保育園の掲示で、選挙が明日だと気づく</div>
+      <div class="cell"><span class="time">前日 21:40</span>ママ友LINEで流れてきた公約ウォッチのリンクを開き、郵便番号から地域の議員を調べる</div>
+      <div class="cell"><span class="time">前日 21:45</span>子育て関連の公約を読む</div>
+      <div class="cell"><span class="time">前日 22:15</span><span class="none">寝落ちして、ここまで進めない</span></div>
+      <div class="cell"><span class="time">前日 22:00</span>気になった内容をスクリーンショットして夫にLINEで送る<br><span class="time" style="margin-top:6px">当日 7:30</span>朝食をとりながら5分ほど話す</div>
+      <div class="cell"><span class="time">当日 10:00</span>子どもを連れて投票所へ。スマホのメモを見ながら記入</div>
+
+      <!-- 健太 -->
+      <div class="cell rowhead">健太（夫）<small>Android・通勤電車と家事の合間</small></div>
+      <div class="cell"><span class="time">前日 18:00</span>会社で同僚と雑談して、選挙を思い出す</div>
+      <div class="cell"><span class="time">前日 22:00</span>妻から届いたスクリーンショットを見て、公約ウォッチで候補者を検索する</div>
+      <div class="cell"><span class="time">前日 19:10</span>帰りの電車で、ニュースアプリの選挙記事を読む</div>
+      <div class="cell"><span class="time">前日 22:15</span>候補者の発言や公約の状況を見る。YouTubeの解説動画も見る</div>
+      <div class="cell"><span class="time">前日 22:00</span>妻のスクリーンショットを受け取る<br><span class="time" style="margin-top:6px">当日 7:30</span>朝食をとりながら5分ほど話す</div>
+      <div class="cell"><span class="time">当日 10:00</span>家族で投票所へ。スマホのメモを見ながら記入</div>
+
+      <!-- 感情 -->
+      <div class="cell rowhead">感情<small>夫婦共通・仮説</small></div>
+      <div class="cell emo">焦り<small>「何も調べてない」</small></div>
+      <div class="cell emo">不安<small>「どこの区？誰が出てるの？」</small></div>
+      <div class="cell emo">期待と疲れ<small>&nbsp;</small></div>
+      <div class="cell emo">疑い<small>「本当にやったの？」</small></div>
+      <div class="cell emo">安心・納得<small>&nbsp;</small></div>
+      <div class="cell emo">達成感<small>&nbsp;</small></div>
+
+      <div class="cell rowhead" style="border-top:none">感情の起伏<small>上がポジティブ</small></div>
+      <div class="cell chartcell" style="border-top:none">
+        <svg class="chart" id="chart" role="img" aria-label="感情の起伏：焦り、不安と下がり、公約を知って持ち直し、実績を確かめる段階で再び下がり、夫婦で話して上がり、投票で最も高くなる"></svg>
+      </div>
+    </div>
+
+    <details class="tableview">
+      <summary>感情の値を表で見る</summary>
+      <table>
+        <thead><tr><th>フェーズ</th><th>感情</th><th>値（−2〜+2、仮説）</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </details>
+  </div>
+
+  <div class="card constraints">
+    <h2>前提となる制約</h2>
+    <ul>
+      <li><b>時間</b>：1回に使えるのは5〜15分ほど。子どもに呼ばれて中断することが多い</li>
+      <li><b>デバイス</b>：主にスマホ、縦画面、片手操作</li>
+      <li><b>知識</b>：選挙制度や政治用語には詳しくない（特に妻）</li>
+      <li><b>信頼</b>：特定の立場に偏った情報を警戒している</li>
+      <li><b>意思決定</b>：最終的には夫婦の会話で決まる</li>
+      <li><b>タイミング</b>：調べるのは投票日前の24時間に集中する</li>
+    </ul>
+  </div>
+
+  <p class="note">
+    ※ ペルソナ・行動・感情はすべて仮の設定で、実際の調査データに基づくものではありません。感情の値は、起伏の形を見せるために付けた相対的な目安です。<br>
+    ※ フェーズは行動の種類でまとめているため、健太の「公約を知る」（19:10）のように、列の並びと時刻の順番が一致しない箇所があります。
+  </p>
+</div>
+<div class="tip" id="tip"></div>
+</div>
+
+<script>
+const data = [
+  { phase: "気づく",           emo: "焦り",       v: -1 },
+  { phase: "自分の選挙区を知る", emo: "不安",       v: -1.5 },
+  { phase: "公約を知る",        emo: "期待と疲れ", v: 0.5 },
+  { phase: "実績を確かめる",     emo: "疑い",       v: -1 },
+  { phase: "夫婦で話す",        emo: "安心・納得", v: 1 },
+  { phase: "投票する",          emo: "達成感",     v: 2 },
+];
+
+document.getElementById("tbody").innerHTML = data
+  .map(d => `<tr><td>${d.phase}</td><td>${d.emo}</td><td>${d.v > 0 ? "+" : ""}${d.v}</td></tr>`)
+  .join("");
+
+const svg = document.getElementById("chart");
+const tip = document.getElementById("tip");
+const NS = "http://www.w3.org/2000/svg";
+const el = (name, attrs, parent) => {
+  const n = document.createElementNS(NS, name);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  (parent || svg).appendChild(n);
+  return n;
+};
+
+function draw() {
+  svg.innerHTML = "";
+  const W = svg.clientWidth, H = svg.clientHeight;
+  const padT = 14, padB = 14;
+  const colW = W / data.length;
+  const x = i => colW * (i + 0.5);
+  const y = v => padT + (2 - v) / 4 * (H - padT - padB);
+
+  // gridlines at -2..+2, zero as baseline
+  [-2, -1, 0, 1, 2].forEach(v => {
+    el("line", { x1: 0, x2: W, y1: y(v), y2: y(v),
+      stroke: v === 0 ? "var(--axis)" : "var(--grid)", "stroke-width": 1 });
+  });
+  el("text", { x: 4, y: y(2) - 4, fill: "var(--text-muted)", "font-size": 11 }).textContent = "ポジティブ";
+  el("text", { x: 4, y: y(-2) + 12, fill: "var(--text-muted)", "font-size": 11 }).textContent = "ネガティブ";
+
+  // smooth path (monotone-ish cardinal)
+  const pts = data.map((d, i) => [x(i), y(d.v)]);
+  let dPath = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [x0, y0] = pts[i], [x1, y1] = pts[i + 1];
+    const mx = (x0 + x1) / 2;
+    dPath += ` C${mx},${y0} ${mx},${y1} ${x1},${y1}`;
+  }
+  const area = dPath + ` L${pts.at(-1)[0]},${y(0)} L${pts[0][0]},${y(0)} Z`;
+  el("path", { d: area, fill: "var(--wash)" });
+  el("path", { d: dPath, fill: "none", stroke: "var(--series-1)", "stroke-width": 2,
+    "stroke-linejoin": "round", "stroke-linecap": "round" });
+
+  const cross = el("line", { y1: 0, y2: H, stroke: "var(--axis)", "stroke-width": 1, opacity: 0 });
+
+  data.forEach((d, i) => {
+    el("circle", { cx: pts[i][0], cy: pts[i][1], r: 5, fill: "var(--series-1)",
+      stroke: "var(--surface-1)", "stroke-width": 2 });
+    const hit = el("rect", { x: colW * i, y: 0, width: colW, height: H, fill: "transparent" });
+    hit.style.cursor = "default";
+    hit.addEventListener("mousemove", e => {
+      cross.setAttribute("x1", pts[i][0]); cross.setAttribute("x2", pts[i][0]);
+      cross.setAttribute("opacity", 1);
+      tip.innerHTML = `<b>${i + 1}. ${d.phase}</b><br>${d.emo}<br><span class="muted">値 ${d.v > 0 ? "+" : ""}${d.v}（仮説）</span>`;
+      tip.style.opacity = 1;
+      const tx = Math.min(e.clientX + 14, window.innerWidth - 230);
+      tip.style.left = tx + "px";
+      tip.style.top = (e.clientY + 14) + "px";
+    });
+    hit.addEventListener("mouseleave", () => { tip.style.opacity = 0; cross.setAttribute("opacity", 0); });
+  });
+}
+draw();
+window.addEventListener("resize", draw);
+</script>
+</body>
+</html>
